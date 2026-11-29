@@ -19,14 +19,20 @@
 维护者想在本地复现构建：
 
 ```powershell
-# 准备：Python 3.10+、7-Zip
-git clone https://github.com/Piracola/Gecko-Portable.git builder
-pip install -r builder/requirements.txt
+# 准备：gh（已登录）、7-Zip
+# 引擎来自 Gecko-Portable 的引擎包（Release 标签 engine-v1），不需要 Python
+gh release download engine-v1 --repo Piracola/Gecko-Portable `
+  --pattern 'gecko-builder-windows-x64.zip*' --dir engine --clobber
+Expand-Archive engine/gecko-builder-windows-x64.zip -DestinationPath engine -Force
 
-python builder/build.py --browser zen --auto-version `
-  --portable portable --launcher 开始.bat
+git clone https://github.com/Piracola/Gecko-Portable.git builder
+$exe = ".\engine\gecko-builder\gecko-builder.exe"
+
+# 构建最新版
+& $exe build --browser zen --auto-version `
+  --portable portable --launcher 开始.bat --bin-dir builder/bin
 ```
 
-成品是当前目录下的 `Zen_<版本号>.7z`。
+成品是当前目录下的 `Zen_<版本号>.7z`。引擎包只含引擎，注入二进制（`bin/`）跟着 Gecko-Portable 的仓库走，所以要用 `--bin-dir` 指过去。
 
 更多参数见 [Gecko-Portable 的 usage 文档](https://github.com/Piracola/Gecko-Portable/blob/main/docs/usage.md)。
